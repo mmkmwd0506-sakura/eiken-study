@@ -1,1 +1,328 @@
 
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EIKEN STUDY</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  font-family: system-ui, sans-serif;
+  background: #f3f6f5;
+  color: #24342e;
+  margin: 0;
+  padding: 24px;
+}
+main {
+  max-width: 850px;
+  margin: auto;
+  background: white;
+  padding: 28px;
+  border: 1px solid #dce5e0;
+  border-radius: 16px;
+}
+h1 { margin-bottom: 4px; }
+small { color: #62746c; }
+button, select {
+  font: inherit;
+  padding: 12px;
+  margin: 5px 0;
+  border: 1px solid #cbd8d1;
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+}
+button.primary {
+  background: #376f59;
+  color: white;
+  border: none;
+}
+button:disabled { opacity: .5; }
+textarea {
+  width: 100%;
+  min-height: 180px;
+  font-size: 19px;
+  line-height: 1.7;
+  padding: 15px;
+  border: 1px solid #a9beb3;
+  border-radius: 8px;
+  resize: vertical;
+}
+.panel {
+  padding: 20px;
+  background: #f1f6f3;
+  border-radius: 10px;
+  margin: 18px 0;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.record {
+  border-bottom: 1px solid #ddd;
+  padding: 14px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+</style>
+</head>
+<body>
+<main>
+<h1>EIKEN STUDY</h1>
+<small>英検3級 Writing Training | Ver.0.4</small>
+<hr>
+<button onclick="showPage('practice')">問題演習</button>
+<button onclick="showPage('history')">学習履歴</button>
+
+<section id="practice">
+<select id="mode" onchange="loadQuestion()">
+<option value="email">Eメール</option>
+<option value="essay">英作文</option>
+</select>
+
+<div id="question" class="panel"></div>
+<p id="guide"></p>
+
+<textarea id="answer"
+lang="en"
+spellcheck="false"
+autocorrect="off"
+autocapitalize="off"
+autocomplete="off"
+placeholder="Type your answer here..."
+oninput="updateCount()"></textarea>
+
+<p id="wordcount">0 words</p>
+<p id="typingnote"><small>最初の入力から時間を計測します。</small></p>
+
+<button class="primary" id="submit"
+onclick="submitAnswer()">解答を提出する</button>
+<button onclick="retry()">もう一度解く</button>
+
+<div id="result" class="panel" hidden></div>
+<button id="modelbutton" hidden
+onclick="showModel()">模範解答を見る</button>
+<div id="model" class="panel" hidden></div>
+<button id="aibutton" hidden
+onclick="copyFeedback()">AI添削用の文章をコピー</button>
+</section>
+
+<section id="history" hidden>
+<h2>学習履歴</h2>
+<p><small>履歴はこのブラウザ内に保存します。</small></p>
+<div id="records"></div>
+<button onclick="clearHistory()">学習履歴を消去する</button>
+</section>
+
+<hr>
+<p id="storageStatus"></p>
+<small>
+このサイトは非公式の英検学習教材です。
+実際の答案をサーバーに送信する機能はありません。
+</small>
+</main>
+
+<script>
+const questions = {
+ email: {
+  id: "EMAIL-001",
+  title: "自転車",
+  text: "Hi,\n\nI heard that you got a new bike. I want to know more about it.\n\nWhat color is your new bike?\nAnd where do you usually ride it?\n\nYour friend,\nJames",
+  min: 15,
+  max: 25,
+  model: "My new bike is blue and white. I usually ride it in a big park near my house."
+ },
+ essay: {
+  id: "ESSAY-001",
+  title: "好きな教科",
+  text: "What subject do you like the best?",
+  min: 25,
+  max: 35,
+  model: "I like math the best. First, I like working with numbers, and math is fun for me. Second, I can use math when I play games on my computer."
+ }
+};
+
+const KEY = "eiken-study-v1-history";
+let history = [];
+let startTime = null;
+let finished = false;
+let storageOK = true;
+
+function el(id) {
+ return document.getElementById(id);
+}
+
+function getQuestion() {
+ return questions[el("mode").value];
+}
+
+function countWords(text) {
+ return (text.match(
+ /\d+(?:[.,]\d+)+|[A-Za-z0-9]+(?:['’\-][A-Za-z0-9]+)*/g
+ ) || []).length;
+}
+
+function readHistory() {
+ try {
+  const data = JSON.parse(localStorage.getItem(KEY) || "[]");
+  history = Array.isArray(data) ? data : [];
+ } catch {
+  storageOK = false;
+ }
+}
+
+function saveHistory() {
+ try {
+  localStorage.setItem(KEY, JSON.stringify(history));
+  storageOK = true;
+ } catch {
+  storageOK = false;
+ }
+ updateStorageStatus();
+}
+
+function updateStorageStatus() {
+ el("storageStatus").textContent = storageOK
+  ? "保存方式：ブラウザ内保存"
+  : "保存できません。履歴は一時的なものになります。";
+}
+
+function loadQuestion() {
+ const q = getQuestion();
+ el("question").textContent = q.text;
+ el("guide").textContent =
+  (el("mode").value === "essay"
+   ? "自分の考えと理由を2つ書こう。"
+   : "2つの質問に答えよう。")
+  + " 語数の目安：" + q.min + "〜" + q.max + "語";
+ retry();
+}
+
+function updateCount() {
+ const text = el("answer").value;
+ if (startTime === null && text.trim()) {
+  startTime = performance.now();
+ }
+ el("wordcount").textContent =
+  countWords(text) + " words";
+}
+
+function submitAnswer() {
+ if (finished) return;
+ const text = el("answer").value;
+ const words = countWords(text);
+ if (!words) {
+  alert("英文を入力してください。");
+  return;
+ }
+ const q = getQuestion();
+ const seconds = startTime === null ? null :
+  Math.max(0, (performance.now() - startTime) / 1000);
+ const cpm = seconds !== null && seconds >= 1
+  ? Math.round(Array.from(text).length * 60 / seconds)
+  : null;
+
+ history.push({
+  id: q.id,
+  title: q.title,
+  date: new Date().toISOString(),
+  answer: text,
+  words: words,
+  seconds: seconds,
+  cpm: cpm
+ });
+
+ saveHistory();
+ finished = true;
+ el("answer").disabled = true;
+ el("submit").disabled = true;
+ el("result").hidden = false;
+ el("result").textContent =
+  "解答完了！\n"
+  + "語数：" + words + "語\n"
+  + "経過時間：" +
+    (seconds === null ? "未計測" : Math.round(seconds) + "秒")
+  + "\n完成答案の平均入力速度：" +
+    (cpm === null ? "未計測" : cpm + "文字/分")
+  + "\n語数だけでは減点しません。";
+
+ el("modelbutton").hidden = false;
+ el("aibutton").hidden = false;
+}
+
+function retry() {
+ startTime = null;
+ finished = false;
+ el("answer").value = "";
+ el("answer").disabled = false;
+ el("submit").disabled = false;
+ el("result").hidden = true;
+ el("model").hidden = true;
+ el("modelbutton").hidden = true;
+ el("aibutton").hidden = true;
+ updateCount();
+}
+
+function showModel() {
+ el("model").hidden = false;
+ el("model").textContent =
+  getQuestion().model + "\n" +
+  countWords(getQuestion().model) + " words";
+}
+
+async function copyFeedback() {
+ const text = "英検3級ライティングとして添削してください。\n"
+  + "形式：" + el("mode").value
+  + "\n問題：" + getQuestion().text
+  + "\n解答：" + el("answer").value
+  + "\n語数：" + countWords(el("answer").value)
+  + "\n語数だけでは減点しないこと。"
+  + "\n推定得点、訂正理由、修正版、弱点タグを示してください。";
+ try {
+  await navigator.clipboard.writeText(text);
+  alert("コピーしました。必要に応じてChatGPTに貼り付けてください。");
+ } catch {
+  alert("コピーできませんでした。答案を手動でコピーしてください。");
+ }
+}
+
+function showPage(page) {
+ el("practice").hidden = page !== "practice";
+ el("history").hidden = page !== "history";
+ if (page === "history") renderHistory();
+}
+
+function renderHistory() {
+ const container = el("records");
+ container.replaceChildren();
+ if (!history.length) {
+  container.textContent = "まだ学習履歴はありません。";
+  return;
+ }
+ [...history].reverse().forEach(record => {
+  const div = document.createElement("div");
+  div.className = "record";
+  div.textContent =
+   new Date(record.date).toLocaleString("ja-JP")
+   + "\n" + record.title
+   + "｜" + record.words + "語\n"
+   + record.answer
+   + "\n平均入力速度：" +
+     (record.cpm === null ? "未計測" : record.cpm + "文字/分");
+  container.appendChild(div);
+ });
+}
+
+function clearHistory() {
+ if (!confirm("このブラウザの学習履歴をすべて消去しますか？")) return;
+ history = [];
+ saveHistory();
+ renderHistory();
+}
+
+readHistory();
+updateStorageStatus();
+loadQuestion();
+</script>
+</body>
+</html>
