@@ -3,326 +3,1402 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
 <title>EIKEN STUDY</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  font-family: system-ui, sans-serif;
-  background: #f3f6f5;
-  color: #24342e;
-  margin: 0;
-  padding: 24px;
+:root{
+ --green:#376f59;
+ --light:#eef5f1;
+ --border:#d5e2da;
+ --text:#263b32;
 }
-main {
-  max-width: 850px;
-  margin: auto;
-  background: white;
-  padding: 28px;
-  border: 1px solid #dce5e0;
-  border-radius: 16px;
+*{box-sizing:border-box}
+body{
+ margin:0;padding:24px;
+ background:#f3f6f5;color:var(--text);
+ font-family:system-ui,-apple-system,sans-serif;
+ line-height:1.65;
 }
-h1 { margin-bottom: 4px; }
-small { color: #62746c; }
-button, select {
-  font: inherit;
-  padding: 12px;
-  margin: 5px 0;
-  border: 1px solid #cbd8d1;
-  border-radius: 8px;
-  background: white;
-  cursor: pointer;
+main{
+ max-width:950px;margin:auto;
+ background:white;padding:30px;
+ border:1px solid var(--border);
+ border-radius:18px;
 }
-button.primary {
-  background: #376f59;
-  color: white;
-  border: none;
+h1{margin:0;letter-spacing:.04em}
+h2{font-size:21px}
+h3{font-size:17px}
+small,.muted{color:#64756c;font-size:13px}
+button,select,input{
+ font:inherit;
+ padding:11px 14px;
+ border:1px solid var(--border);
+ border-radius:8px;
+ background:white;color:var(--text);
 }
-button:disabled { opacity: .5; }
-textarea {
-  width: 100%;
-  min-height: 180px;
-  font-size: 19px;
-  line-height: 1.7;
-  padding: 15px;
-  border: 1px solid #a9beb3;
-  border-radius: 8px;
-  resize: vertical;
+button{cursor:pointer}
+button:hover{background:var(--light)}
+button:disabled{opacity:.5;cursor:default}
+.primary,.active{
+ background:var(--green);
+ color:white;border-color:var(--green);
 }
-.panel {
-  padding: 20px;
-  background: #f1f6f3;
-  border-radius: 10px;
-  margin: 18px 0;
-  line-height: 1.8;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+.primary:hover,.active:hover{background:#285540}
+textarea{
+ width:100%;min-height:190px;
+ padding:16px;resize:vertical;
+ border:1px solid #aebfb5;
+ border-radius:10px;
+ font:19px/1.8 system-ui,sans-serif;
 }
-.record {
-  border-bottom: 1px solid #ddd;
-  padding: 14px 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+textarea:focus{outline:2px solid #88b5a0}
+.panel{
+ background:var(--light);
+ border-radius:12px;padding:20px;
+ margin:16px 0;
+ overflow-wrap:anywhere;
+ white-space:pre-wrap;
+}
+.stats{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:12px;margin:22px 0;
+}
+.stat{
+ border:1px solid var(--border);
+ padding:14px;border-radius:10px;
+}
+.stat strong{font-size:25px;display:block}
+.row{
+ display:flex;gap:9px;
+ flex-wrap:wrap;align-items:center;
+ margin:12px 0;
+}
+.between{justify-content:space-between}
+nav{
+ display:flex;gap:8px;
+ flex-wrap:wrap;margin:15px 0;
+ padding-bottom:15px;
+ border-bottom:1px solid var(--border);
+}
+#question{
+ font-size:19px;line-height:1.85;
+}
+.question-line{
+ display:block;text-decoration:underline;
+ text-underline-offset:4px;
+}
+#wordcount{font-size:23px;font-weight:600}
+progress{
+ width:100%;height:9px;
+ accent-color:var(--green);
+}
+.record{
+ padding:15px;margin:12px 0;
+ border:1px solid var(--border);
+ border-radius:10px;
+}
+.answer-text{
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ background:#f5f7f6;padding:12px;
+ border-radius:8px;
+}
+.tags{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:8px;margin:10px 0;
+}
+.tags label{font-size:14px}
+.bar{
+ height:10px;background:#e5eee8;
+ border-radius:9px;overflow:hidden;
+ flex:1;min-width:60px;
+}
+.bar span{
+ display:block;height:100%;
+ background:#79a18d;
+}
+.full{width:100%}
+footer{
+ margin-top:28px;padding-top:12px;
+ border-top:1px solid var(--border);
+}
+[hidden]{display:none!important}
+@media(max-width:600px){
+ body{padding:8px}
+ main{padding:16px}
+ .stats{gap:5px}
+ .stat{padding:8px}
+ .stat strong{font-size:20px}
+ .stat small{font-size:11px}
+ #question{font-size:17px}
+ textarea{font-size:18px}
 }
 </style>
 </head>
 <body>
 <main>
+<header>
 <h1>EIKEN STUDY</h1>
-<small>英検3級 Writing Training | Ver.0.4</small>
-<hr>
-<button onclick="showPage('practice')">問題演習</button>
-<button onclick="showPage('history')">学習履歴</button>
+<small>GRADE 3 | Writing Training | Ver.0.5</small>
+</header>
+
+<div class="stats">
+ <div class="stat">
+  <small>解答済み</small>
+  <strong id="completed">0/60</strong>
+ </div>
+ <div class="stat">
+  <small>総挑戦回数</small>
+  <strong id="attempts">0</strong>
+ </div>
+ <div class="stat">
+  <small>学習日数</small>
+  <strong id="days">0</strong>
+ </div>
+</div>
+
+<nav>
+<button id="navPractice" class="active"
+ onclick="showPage('practice')">問題演習</button>
+<button id="navHistory"
+ onclick="showPage('history')">学習履歴</button>
+<button id="navAnalysis"
+ onclick="showPage('analysis')">弱点分析</button>
+</nav>
 
 <section id="practice">
-<select id="mode" onchange="loadQuestion()">
+
+<div class="row">
+<select id="mode" aria-label="問題形式"
+ onchange="updateQuestionList()">
 <option value="email">Eメール</option>
 <option value="essay">英作文</option>
 </select>
 
+<select id="range" aria-label="出題範囲"
+ onchange="updateQuestionList()">
+<option value="required">必須10問</option>
+<option value="extra">補強5問</option>
+<option value="other">追加15問</option>
+<option value="all">全30問・優先順</option>
+</select>
+
+<select id="training" aria-label="練習モード"
+ onchange="updateCount()">
+<option value="study">通常練習</option>
+<option value="exam">本番練習</option>
+</select>
+</div>
+
+<div class="row between">
+<small>選択範囲の進捗</small>
+<strong id="rangeProgress"></strong>
+</div>
+<progress id="progress" value="0" max="10"></progress>
+
+<p>
+<select id="questionSelect" class="full"
+ aria-label="問題選択" onchange="loadQuestion()">
+</select>
+</p>
+<div class="row between">
+<strong id="questionTitle"></strong>
+<small id="attemptLabel"></small>
+</div>
+
 <div id="question" class="panel"></div>
 <p id="guide"></p>
+<div class="row between">
+<strong>ANSWER</strong>
+<small id="target"></small>
+</div>
+<div id="greeting">Hi, James!<br>
+Thank you for your e-mail.</div>
 
 <textarea id="answer"
-lang="en"
-spellcheck="false"
-autocorrect="off"
-autocapitalize="off"
-autocomplete="off"
-placeholder="Type your answer here..."
-oninput="updateCount()"></textarea>
+ aria-label="英文解答欄"
+ lang="en"
+ spellcheck="false"
+ autocorrect="off"
+ autocapitalize="off"
+ autocomplete="off"
+ placeholder="Type your answer here..."
+ oninput="updateCount()"></textarea>
 
-<p id="wordcount">0 words</p>
-<p id="typingnote"><small>最初の入力から時間を計測します。</small></p>
+<div id="closing">Best wishes,</div>
 
-<button class="primary" id="submit"
-onclick="submitAnswer()">解答を提出する</button>
-<button onclick="retry()">もう一度解く</button>
+<div id="countArea">
+ <div class="row between">
+ <small>WORD COUNT</small>
+ <span id="wordcount">0 words</span>
+ </div>
+ <small id="wordnote"></small>
+</div>
+
+<p class="muted">
+最初の英文入力から提出までの時間を計測します。
+</p>
+
+<div class="row">
+<button id="submit" class="primary"
+ onclick="submitAnswer()">解答を提出する</button>
+<button onclick="retry(true)">もう一度解く</button>
+</div>
 
 <div id="result" class="panel" hidden></div>
-<button id="modelbutton" hidden
-onclick="showModel()">模範解答を見る</button>
-<div id="model" class="panel" hidden></div>
-<button id="aibutton" hidden
-onclick="copyFeedback()">AI添削用の文章をコピー</button>
-</section>
 
-<section id="history" hidden>
-<h2>学習履歴</h2>
-<p><small>履歴はこのブラウザ内に保存します。</small></p>
-<div id="records"></div>
-<button onclick="clearHistory()">学習履歴を消去する</button>
-</section>
+<div class="row">
+<button id="modelbutton" hidden
+ onclick="showModel()">模範解答を見る</button>
+<button id="aibutton" hidden
+ onclick="copyFeedback()">AI添削用文章をコピー</button>
+<button id="editbutton" hidden
+ onclick="editAnswer()">答案を修正する</button>
+</div>
+<div id="model" class="panel" hidden></div>
+<div id="copyStatus" class="muted"
+ role="status"></div>
 
 <hr>
-<p id="storageStatus"></p>
+<div class="row between">
+<button id="prev" onclick="moveQuestion(-1)">前の問題</button>
+<small id="position"></small>
+<button id="next" onclick="moveQuestion(1)">次の問題</button>
+</div>
+</section>
+
+<section id="historyPage" hidden>
+<h2>学習履歴</h2>
+<p class="muted">
+提出した答案を新しい順に表示します。
+採点結果と弱点タグは手動で登録できます。
+</p>
+<div class="row">
+<select id="historyFilter"
+ onchange="renderHistory()">
+<option value="all">すべて</option>
+<option value="email">Eメール</option>
+<option value="essay">英作文</option>
+<option value="ungraded">未採点のみ</option>
+</select>
+</div>
+<div id="records"></div>
+<button onclick="copyBackup()">履歴をコピー</button>
+<button onclick="clearHistory()">履歴を消去</button>
+<p id="backupStatus" class="muted"></p>
+</section>
+
+<section id="analysisPage" hidden>
+<h2>弱点分析</h2>
+<div id="analysisContent"></div>
+</section>
+
+<footer>
+<p id="storageStatus" class="muted"></p>
 <small>
-このサイトは非公式の英検学習教材です。
-実際の答案をサーバーに送信する機能はありません。
+非公式の英検学習教材です。
+採点は家庭学習用の推定値です。
+答案・採点結果はブラウザ内に保存します。
+AI添削用文章のコピーだけでは外部に送信されません。
+ChatGPT等に貼り付けた場合は、
+そのサービスに答案が送信されます。
+個人情報は入力しないでください。
+ブラウザのデータを消去すると履歴が消える場合があります。
 </small>
+</footer>
 </main>
 
 <script>
-const questions = {
- email: {
-  id: "EMAIL-001",
-  title: "自転車",
-  text: "Hi,\n\nI heard that you got a new bike. I want to know more about it.\n\nWhat color is your new bike?\nAnd where do you usually ride it?\n\nYour friend,\nJames",
-  min: 15,
-  max: 25,
-  model: "My new bike is blue and white. I usually ride it in a big park near my house."
- },
- essay: {
-  id: "ESSAY-001",
-  title: "好きな教科",
-  text: "What subject do you like the best?",
-  min: 25,
-  max: 35,
-  model: "I like math the best. First, I like working with numbers, and math is fun for me. Second, I can use math when I play games on my computer."
- }
+"use strict";
+
+/* ===== 問題データ：Eメール30問 ===== */
+
+const emailData = [
+[1,"自転車",
+"I heard that you got a new bike. I want to know more about it.",
+"What color is your new bike?",
+"And where do you usually ride it?",
+"My new bike is blue and white. I usually ride it in a big park near my house."],
+
+[2,"音楽",
+"I heard that you play a musical instrument. I like music, too.",
+"What musical instrument do you play?",
+"And how often do you practice it?",
+"I play the drums at home. I practice them three times a week because I really like music."],
+
+[3,"図書室",
+"I heard that your school has a nice library. I want to know about it.",
+"When do you usually go to the library?",
+"And what kind of books do you read there?",
+"I usually go to the library after lunch. I like reading books about animals and science there."],
+
+[4,"誕生日会",
+"I heard that you had a birthday party last Sunday. I hope you had a good time.",
+"Who came to your party?",
+"And what did you eat at the party?",
+"My friends from school came to my party. We ate a big chocolate cake and some pizza together."],
+
+[5,"家族旅行",
+"I heard that you went on a trip with your family last weekend. Please tell me about it.",
+"Where did you go?",
+"And how did you get there?",
+"I went to Nagasaki with my family last weekend. We went there in my father's car."],
+
+[6,"ゲーム",
+"I heard that you started playing a new computer game. It sounds interesting.",
+"Who do you play the game with?",
+"And why do you like the game?",
+"I play the game with my younger brother. I like it because I can build many interesting things."],
+
+[7,"サッカー",
+"I heard that you played in a soccer game yesterday. I want to hear more about it.",
+"What time did the game start?",
+"And how did you feel after the game?",
+"The game started at ten in the morning. I was very happy after the game because our team won."],
+
+[8,"公園",
+"I heard that you are going to the park next Sunday. I hope the weather will be nice.",
+"Who will you go there with?",
+"And what will you do there?",
+"I will go there with my family. We will play soccer and have lunch under a big tree."],
+
+[9,"英語教室",
+"I heard that you take English lessons at home. I am interested in your lessons.",
+"How many times a week do you have English lessons?",
+"And what do you enjoy doing in your lessons?",
+"I have English lessons three times a week. I enjoy playing games and talking with my friends in English."],
+
+[10,"科学館",
+"I heard that you are going to visit a science museum next month. I like science very much.",
+"What do you want to see there?",
+"And why do you want to see it?",
+"I want to see the robots at the museum. I want to see them because I like learning about computers."],
+
+[11,"ペット",
+"I heard that you have a pet. I love animals, too.",
+"What kind of pet do you have?",
+"And what do you do with it every day?",
+"I have a small brown dog. I take it for a walk in the park every morning."],
+
+[12,"水泳教室",
+"I heard that you take swimming lessons. I want to know about them.",
+"What day of the week do you have your swimming lesson?",
+"And how long is your swimming lesson?",
+"I have my swimming lesson every Saturday afternoon. It is one hour long, and I enjoy it."],
+
+[13,"料理",
+"I heard that you made dinner last night. That sounds fun.",
+"What did you make for dinner?",
+"And who helped you cook it?",
+"I made curry and rice for dinner last night. My mother helped me cook it in our kitchen."],
+
+[14,"学校のお祭り",
+"I heard that your school will have a festival next week.",
+"When will the festival start?",
+"And what will you do at the festival?",
+"The festival will start at nine in the morning. I will sing two songs with my classmates."],
+
+[15,"お店",
+"I heard that you often go to a shop near your house.",
+"What do you usually buy there?",
+"And why do you like the shop?",
+"I usually buy books and pencils there. I like the shop because it has many interesting books."],
+
+[16,"ピクニック",
+"I heard that you had a picnic with your friends yesterday.",
+"How many friends went with you?",
+"And what did you do after lunch?",
+"Four friends went with me to the park. We played badminton together for about an hour after lunch."],
+
+[17,"自分の部屋",
+"I heard that you have a new room. I want to know about it.",
+"What is in your room?",
+"And where do you do your homework?",
+"There are two desks in my room. I usually do my homework at the desk near the window."],
+
+[18,"電車旅行",
+"I heard that you went to another city by train last weekend.",
+"How long did the train ride take?",
+"And what did you see from the train?",
+"The train ride took about two hours. I saw many mountains and some beautiful rivers from the train."],
+
+[19,"プレゼント",
+"I heard that you are going to buy a gift for your friend.",
+"What are you going to buy?",
+"And when will you give it to your friend?",
+"I am going to buy a nice notebook for her. I will give it to her on her birthday."],
+
+[20,"宇宙",
+"I heard that you like learning about space. I think space is interesting, too.",
+"Which planet do you like the best?",
+"And how do you learn about space?",
+"I like Saturn the best because it has beautiful rings. I read books about space at home."],
+
+[21,"バッグ",
+"I heard that you bought a new bag. It sounds nice.",
+"How much was your new bag?",
+"And what do you put in it?",
+"It was twenty dollars. I put my books and a small water bottle in it."],
+
+[22,"パン屋",
+"I heard that you often go to a bakery near your house.",
+"How far is the bakery from your house?",
+"And what do you usually buy there?",
+"It is about one kilometer from my house. I usually buy bread and some cookies there with my mother on Sunday mornings."],
+
+[23,"いとこ",
+"I heard that you have a younger cousin. I want to know about your cousin.",
+"How old is your cousin?",
+"And what do you do together?",
+"My cousin is six years old. We often draw pictures and make paper animals together."],
+
+[24,"家庭菜園",
+"I heard that you are growing vegetables in your garden.",
+"How big is your garden?",
+"And what vegetables are you growing?",
+"My garden is about two meters wide. I am growing tomatoes and carrots there with my grandfather."],
+
+[25,"映画",
+"I heard that you watched a movie last Saturday.",
+"What time did the movie start?",
+"And how was the movie?",
+"It started at two in the afternoon. The movie was very funny, and I enjoyed watching it with my older brother."],
+
+[26,"動物園",
+"I heard that you used a camera at a zoo yesterday.",
+"Whose camera did you use?",
+"And what did you take pictures of?",
+"I used my brother’s camera. I took pictures of elephants and many beautiful birds at the zoo."],
+
+[27,"スケート",
+"I heard that you are learning to skate. That sounds fun.",
+"Can you skate well now?",
+"And where do you practice?",
+"Yes, I can. I practice at a skating rink near my school every Sunday morning."],
+
+[28,"切手",
+"I heard that you like collecting stamps.",
+"How many stamps do you have?",
+"And where do you keep them?",
+"I have about fifty stamps. I keep them in a blue book on my bookshelf."],
+
+[29,"海",
+"I heard that you are going to the beach this weekend.",
+"Are you going to swim there?",
+"And what will you take with you?",
+"No, I am not. I will take a ball and some food. I want to play and have lunch there."],
+
+[30,"折り紙",
+"I heard that you enjoy making things out of paper.",
+"Which do you like making better, flowers or animals?",
+"And why?",
+"I like making paper animals better because I love animals. I often give them to my friends at school."]
+];
+
+/* ===== 問題データ：英作文30問 ===== */
+
+const essayData = [
+[1,"好きな教科",
+"What subject do you like the best?",
+"I like math the best. First, I like working with numbers, and math is fun for me. Second, I can use math when I play games on my computer."],
+
+[2,"読書",
+"Do you like reading books?",
+"No, I do not. First, I like watching movies more than reading books. Second, I want to spend my free time playing sports with my friends after school."],
+
+[3,"季節",
+"Which do you like better, summer or winter?",
+"I like summer better. First, I can swim in the sea with my family. Second, I have a long vacation and can visit many interesting places."],
+
+[4,"放課後",
+"What do you like to do after school?",
+"I like playing soccer after school. First, I can play with my friends and have a good time. Second, soccer is good for my health, and I like sports."],
+
+[5,"海外旅行",
+"Do you want to visit another country?",
+"Yes, I do. I want to visit Canada someday. First, I want to see its beautiful mountains. Second, I want to speak English with people there."],
+
+[6,"週末",
+"Where do you like to spend your weekends?",
+"I like to spend my weekends at the park. First, I can play outside with my brother. Second, I can enjoy looking at flowers and birds."],
+
+[7,"勉強方法",
+"Which do you like better, studying alone or with friends?",
+"I like studying alone better. First, I can study when I want to. Second, my room is quiet, so I can read my books and think about them."],
+
+[8,"英語学習",
+"Do you think learning English is important?",
+"Yes, I do. First, English helps me talk with people from other countries. Second, I can understand more books, movies, and games when I know English."],
+
+[9,"動物園",
+"What animal do you want to see at a zoo?",
+"I want to see elephants at a zoo. First, I like big animals very much. Second, I want to learn how elephants use their long noses to eat."],
+
+[10,"お手伝い",
+"Do you like helping your family at home?",
+"Yes, I do. I like helping my family because I can learn how to cook and clean. Also, my family can have more time to relax when we help each other."],
+
+[11,"食べ物",
+"What food do you like the best?",
+"I like curry the best. First, I like the taste of curry with rice. Second, I can eat many kinds of vegetables when I have curry for dinner."],
+
+[12,"早起き",
+"Do you like getting up early?",
+"No, I do not. First, I feel tired early in the morning. Second, I like reading at night, so I want to go to bed late."],
+
+[13,"電車と車",
+"Which do you like better, traveling by train or by car?",
+"I like traveling by train better because I can see mountains and rivers from the train. Also, I can read books or play games during the trip."],
+
+[14,"スポーツ",
+"What sport do you want to try?",
+"I want to try tennis. First, I enjoy games with a ball, and tennis looks like fun. Second, I want to play tennis with my cousin someday."],
+
+[15,"料理",
+"Do you think children should learn how to cook?",
+"Yes, I do. First, children can make their own lunch when they are hungry. Second, they can help their families by making dinner at home on weekends."],
+
+[16,"雨の日",
+"What do you like to do on rainy days?",
+"I like drawing pictures on rainy days. First, I can make my own characters and stories. Second, I can enjoy drawing with my brother at home."],
+
+[17,"犬と猫",
+"Which do you like better, cats or dogs?",
+"I like dogs better. First, I enjoy taking walks with dogs in the park. Second, I can teach dogs some tricks and have fun with them."],
+
+[18,"住みたい場所",
+"Do you want to live in a big city in the future?",
+"No, I do not. First, I like quiet places with many trees and birds. Second, I want to have a big garden and grow many kinds of flowers there."],
+
+[19,"音楽",
+"What kind of music do you like?",
+"I like pop music because the songs make me happy when I feel tired. Also, I can sing many of the songs with my friends at school."],
+
+[20,"コンピューター",
+"Do you like using computers?",
+"Yes, I do. First, I can use a computer to learn about many countries. Second, I can make my own games and share them with my friends."],
+
+[21,"町のお気に入り",
+"What place in your town do you like the best?",
+"I like the park near my house the best. First, I can ride my bike there. Second, there are many beautiful flowers in the park."],
+
+[22,"タブレット",
+"Do you think students should use tablets at school?",
+"Yes, I do. First, students can find information quickly on the Internet. Second, they can carry fewer books to school because they can read on tablets."],
+
+[23,"外食",
+"Which do you like better, eating at home or eating out?",
+"I like eating at home better because I can eat my favorite food. Also, I can talk with my family for a long time without any noise from other people."],
+
+[24,"休暇",
+"What do you want to learn during your next vacation?",
+"I want to learn how to swim well during my next vacation. First, I want to enjoy the sea. Second, I want to join the swimming team at school."],
+
+[25,"ロボット",
+"Do you want to have a robot at home?",
+"No, I do not. First, I like doing things by myself. Second, I think robots cost a lot of money, and I want to buy books instead."],
+
+[26,"学校行事",
+"What is your favorite school event?",
+"My favorite school event is sports day. I like it because I can run in races with my classmates. Also, my family comes to watch me."],
+
+[27,"外国",
+"Do you think it is important to learn about other countries?",
+"Yes, I do. First, we can learn about different foods and languages. Second, we can understand people from other countries and make new friends when we travel."],
+
+[28,"贈り物",
+"Which do you like better, giving presents or getting presents?",
+"I like giving presents better. First, I enjoy choosing gifts for my friends. Second, I feel happy when I see their smiles on their birthdays."],
+
+[29,"町のために",
+"What do you want to do to help your town?",
+"I want to pick up trash in my town. First, I want to keep our streets clean. Second, I want to help protect birds and other animals."],
+
+[30,"自由時間",
+"Do you think children should have more free time?",
+"Yes, I do. I think free time is important because children can play with their friends. Also, they can try new things like music or art and find new hobbies."]
+];
+
+/* ===== 優先順位・問題ID ===== */
+
+const emailOrder = [
+1,2,4,6,12,16,19,21,27,30,
+5,17,22,23,26
+];
+
+const essayOrder = [
+1,2,3,4,5,6,15,19,22,29,
+12,13,16,24,27
+];
+
+function completeOrder(order){
+ return [...order,
+ ...Array.from({length:30},(_,i)=>i+1)
+ .filter(n=>!order.includes(n))];
+}
+
+const orders={
+ email:completeOrder(emailOrder),
+ essay:completeOrder(essayOrder)
 };
 
-const KEY = "eiken-study-v1-history";
-let history = [];
-let startTime = null;
-let finished = false;
-let storageOK = true;
+function makeID(type,n){
+ return type.toUpperCase()+"-"+String(n).padStart(3,"0");
+}
 
-function el(id) {
+const bank=[
+ ...emailData.map(x=>({
+  id:makeID("email",x[0]),
+  type:"email",num:x[0],title:x[1],
+  intro:x[2],questions:[x[3],x[4]],
+  model:x[5],min:15,max:25,
+  rank:orders.email.indexOf(x[0])+1
+ })),
+ ...essayData.map(x=>({
+  id:makeID("essay",x[0]),
+  type:"essay",num:x[0],title:x[1],
+  intro:"",questions:[x[2]],
+  model:x[3],min:25,max:35,
+  rank:orders.essay.indexOf(x[0])+1
+ }))
+];
+
+const TAGS=[
+ "冠詞","単数・複数","時制","動詞",
+ "前置詞","語順","代名詞・所有格",
+ "動名詞・不定詞","スペル",
+ "句読点・空白","質問への対応",
+ "理由の不足・重複"
+];
+
+/* ===== 基本処理・旧版互換 ===== */
+
+const KEY="eiken-study-v1-history";
+let history=[];
+let storageOK=true;
+let storageBlocked=false;
+let list=[];
+let startTime=null;
+let finished=false;
+let activeQuestion=null;
+let lastRecord=null;
+let currentPage="practice";
+
+function el(id){
  return document.getElementById(id);
 }
 
-function getQuestion() {
- return questions[el("mode").value];
+function node(tag,text,className){
+ const n=document.createElement(tag);
+ if(text!==undefined)n.textContent=text;
+ if(className)n.className=className;
+ return n;
 }
 
-function countWords(text) {
- return (text.match(
+function countWords(text){
+ return (String(text).match(
  /\d+(?:[.,]\d+)+|[A-Za-z0-9]+(?:['’\-][A-Za-z0-9]+)*/g
- ) || []).length;
+ )||[]).length;
 }
 
-function readHistory() {
- try {
-  const data = JSON.parse(localStorage.getItem(KEY) || "[]");
-  history = Array.isArray(data) ? data : [];
- } catch {
-  storageOK = false;
+function getQuestion(){
+ return activeQuestion;
+}
+
+function scoreMax(type){
+ return type==="email"?9:16;
+}
+
+function readHistory(){
+ try{
+  const raw=localStorage.getItem(KEY);
+  const parsed=raw===null?[]:JSON.parse(raw);
+
+  if(!Array.isArray(parsed)){
+   throw new Error("Invalid history");
+  }
+
+  history=parsed.map((r,i)=>{
+   if(!r||typeof r!=="object"){
+    throw new Error("Invalid record");
+   }
+
+   const q=bank.find(x=>x.id===r.id);
+   const type=q?q.type:
+    (String(r.id).startsWith("EMAIL")?"email":"essay");
+
+   return {
+    ...r,
+    key:r.key||"legacy-"+i+"-"+String(r.date||""),
+    type:type,
+    title:r.title||(q?q.title:"旧版の問題"),
+    answer:String(r.answer||""),
+    words:Number.isFinite(r.words)?
+     r.words:countWords(r.answer||""),
+    score:Number.isInteger(r.score)&&r.score>=0&&
+     r.score<=scoreMax(type)?r.score:null,
+    tags:Array.isArray(r.tags)?
+     [...new Set(r.tags.filter(t=>TAGS.includes(t)))]:[],
+    memo:String(r.memo||"")
+   };
+  });
+
+  storageOK=true;
+ }catch(error){
+  storageOK=false;
+  storageBlocked=true;
  }
 }
 
-function saveHistory() {
- try {
-  localStorage.setItem(KEY, JSON.stringify(history));
-  storageOK = true;
- } catch {
-  storageOK = false;
+function saveHistory(){
+ if(storageBlocked){
+  updateStorageStatus();
+  return false;
+ }
+ try{
+  localStorage.setItem(KEY,JSON.stringify(history));
+  storageOK=true;
+ }catch(error){
+  storageOK=false;
  }
  updateStorageStatus();
+ return storageOK;
 }
 
-function updateStorageStatus() {
- el("storageStatus").textContent = storageOK
-  ? "保存方式：ブラウザ内保存"
-  : "保存できません。履歴は一時的なものになります。";
+function updateStorageStatus(){
+ el("storageStatus").textContent=storageOK?
+ "保存方式：ブラウザ内保存":
+ storageBlocked?
+ "既存履歴を読み込めません。元データ保護のため上書きを停止しています。":
+ "保存できません。現在の履歴は一時的なものです。";
 }
 
-function loadQuestion() {
- const q = getQuestion();
- el("question").textContent = q.text;
- el("guide").textContent =
-  (el("mode").value === "essay"
-   ? "自分の考えと理由を2つ書こう。"
-   : "2つの質問に答えよう。")
-  + " 語数の目安：" + q.min + "〜" + q.max + "語";
- retry();
+function uniqueCompleted(){
+ const valid=new Set(bank.map(q=>q.id));
+ return new Set(history.map(r=>r.id)
+ .filter(id=>valid.has(id)));
 }
 
-function updateCount() {
- const text = el("answer").value;
- if (startTime === null && text.trim()) {
-  startTime = performance.now();
+function localDay(value){
+ const d=new Date(value);
+ if(Number.isNaN(d.getTime()))return "";
+ return [
+  d.getFullYear(),
+  String(d.getMonth()+1).padStart(2,"0"),
+  String(d.getDate()).padStart(2,"0")
+ ].join("-");
+}
+
+function updateStats(){
+ el("completed").textContent=
+ uniqueCompleted().size+"/60";
+ el("attempts").textContent=history.length+"回";
+ el("days").textContent=
+ new Set(history.map(r=>localDay(r.date))
+ .filter(Boolean)).size+"日";
+}
+
+function priority(q){
+ return q.rank<=10?"必須":
+ q.rank<=15?"補強":"追加";
+}
+
+/* ===== 問題演習 ===== */
+
+function discardOK(){
+ if(!finished&&el("answer").value.trim()){
+  return confirm("入力途中の答案を破棄しますか？");
  }
- el("wordcount").textContent =
-  countWords(text) + " words";
+ return true;
 }
 
-function submitAnswer() {
- if (finished) return;
- const text = el("answer").value;
- const words = countWords(text);
- if (!words) {
-  alert("英文を入力してください。");
+let oldMode="email";
+let oldRange="required";
+
+function updateQuestionList(force=false){
+ if(!force&&!discardOK()){
+  el("mode").value=oldMode;
+  el("range").value=oldRange;
   return;
  }
- const q = getQuestion();
- const seconds = startTime === null ? null :
-  Math.max(0, (performance.now() - startTime) / 1000);
- const cpm = seconds !== null && seconds >= 1
-  ? Math.round(Array.from(text).length * 60 / seconds)
-  : null;
 
- history.push({
-  id: q.id,
-  title: q.title,
-  date: new Date().toISOString(),
-  answer: text,
-  words: words,
-  seconds: seconds,
-  cpm: cpm
- });
+ oldMode=el("mode").value;
+ oldRange=el("range").value;
 
- saveHistory();
- finished = true;
- el("answer").disabled = true;
- el("submit").disabled = true;
- el("result").hidden = false;
- el("result").textContent =
-  "解答完了！\n"
-  + "語数：" + words + "語\n"
-  + "経過時間：" +
-    (seconds === null ? "未計測" : Math.round(seconds) + "秒")
-  + "\n完成答案の平均入力速度：" +
-    (cpm === null ? "未計測" : cpm + "文字/分")
-  + "\n語数だけでは減点しません。";
+ list=bank.filter(q=>{
+  if(q.type!==oldMode)return false;
+  if(oldRange==="required")return q.rank<=10;
+  if(oldRange==="extra")return q.rank>10&&q.rank<=15;
+  if(oldRange==="other")return q.rank>15;
+  return true;
+ }).sort((a,b)=>a.rank-b.rank);
 
- el("modelbutton").hidden = false;
- el("aibutton").hidden = false;
+ renderQuestionOptions(list[0].id);
+ loadQuestion(true);
 }
 
-function retry() {
- startTime = null;
- finished = false;
- el("answer").value = "";
- el("answer").disabled = false;
- el("submit").disabled = false;
- el("result").hidden = true;
- el("model").hidden = true;
- el("modelbutton").hidden = true;
- el("aibutton").hidden = true;
+function renderQuestionOptions(selected){
+ const done=uniqueCompleted();
+ const select=el("questionSelect");
+ select.replaceChildren();
+
+ list.forEach(q=>{
+  const opt=node("option",
+   String(q.rank).padStart(2,"0")+"｜"+
+   priority(q)+"｜"+q.title+
+   (done.has(q.id)?" ✓":""));
+  opt.value=q.id;
+  select.appendChild(opt);
+ });
+
+ select.value=selected;
+ updateProgress();
+}
+
+function updateProgress(){
+ const done=uniqueCompleted();
+ const n=list.filter(q=>done.has(q.id)).length;
+ el("rangeProgress").textContent=n+"/"+list.length+"問";
+ el("progress").max=list.length||1;
+ el("progress").value=n;
+}
+
+function loadQuestion(force=false){
+ const id=el("questionSelect").value;
+
+ if(!force&&!discardOK()){
+  el("questionSelect").value=activeQuestion.id;
+  return;
+ }
+
+ activeQuestion=bank.find(q=>q.id===id);
+ if(!activeQuestion)return;
+
+ const q=activeQuestion;
+ const panel=el("question");
+ panel.replaceChildren();
+
+ if(q.type==="email"){
+  panel.appendChild(node("div",
+   "Hi,\n\nThank you for your e-mail.\n\n"+
+   q.intro+"\n"));
+  q.questions.forEach(s=>{
+   panel.appendChild(node("span",s,"question-line"));
+  });
+  panel.appendChild(node("div","\nYour friend, James"));
+ }else{
+  panel.appendChild(node("strong",q.questions[0]));
+ }
+
+ el("questionTitle").textContent=
+ "Question "+String(q.rank).padStart(2,"0")+
+ "｜"+q.title;
+
+ el("guide").textContent=q.type==="email"?
+ "下線部の2つの質問に答えよう。":
+ "自分の考えと、その理由を2つ英語で書こう。";
+
+ el("target").textContent=
+ "語数の目安："+q.min+"〜"+q.max+"語";
+
+ el("greeting").hidden=q.type!=="email";
+ el("closing").hidden=q.type!=="email";
+
+ const i=list.findIndex(x=>x.id===q.id);
+ el("position").textContent=(i+1)+" / "+list.length;
+ el("prev").disabled=i===0;
+ el("next").disabled=i===list.length-1;
+
+ retry(false);
+}
+
+function moveQuestion(step){
+ const i=list.findIndex(q=>q.id===activeQuestion.id);
+ const next=list[i+step];
+ if(!next||!discardOK())return;
+ el("questionSelect").value=next.id;
+ loadQuestion(true);
+}
+
+function updateCount(){
+ const text=el("answer").value;
+ const n=countWords(text);
+ const q=getQuestion();
+
+ if(!finished&&startTime===null&&text.trim()){
+  startTime=performance.now();
+ }
+
+ el("wordcount").textContent=n+" words";
+ el("countArea").hidden=
+ el("training").value==="exam"&&!finished;
+
+ if(!q)return;
+
+ el("wordnote").textContent=
+ n===0?"英文を入力しよう。":
+ n<q.min?"必要な情報が入っているか確認しよう。":
+ n<=q.max?"語数の目安内です。":
+ n<=q.max+5?"目安より少し多めです。":
+ "必要な情報を簡潔に伝えられているか確認しよう。";
+
+ el("submit").disabled=finished||n===0;
+}
+
+function attemptCount(id){
+ return history.filter(r=>r.id===id).length;
+}
+
+function retry(ask=false){
+ if(ask&&!discardOK())return;
+ startTime=null;
+ finished=false;
+ lastRecord=null;
+ el("answer").value="";
+ el("answer").disabled=false;
+
+ ["result","model","modelbutton",
+ "aibutton","editbutton"].forEach(id=>{
+  el(id).hidden=true;
+ });
+
+ el("modelbutton").textContent="模範解答を見る";
+ el("copyStatus").textContent="";
+
+ if(activeQuestion){
+  el("attemptLabel").textContent=
+   activeQuestion.id+"・"+
+   (attemptCount(activeQuestion.id)+1)+"回目";
+ }
  updateCount();
 }
 
-function showModel() {
- el("model").hidden = false;
- el("model").textContent =
-  getQuestion().model + "\n" +
-  countWords(getQuestion().model) + " words";
+function editAnswer(){
+ if(!finished)return;
+ finished=false;
+ lastRecord=null;
+ startTime=performance.now();
+ el("answer").disabled=false;
+
+ ["result","model","modelbutton",
+ "aibutton","editbutton"].forEach(id=>{
+  el(id).hidden=true;
+ });
+
+ el("attemptLabel").textContent=
+ activeQuestion.id+"・"+
+ (attemptCount(activeQuestion.id)+1)+"回目";
+
+ el("copyStatus").textContent=
+ "修正前の答案は履歴に残っています。";
+ updateCount();
+ el("answer").focus();
 }
 
-async function copyFeedback() {
- const text = "英検3級ライティングとして添削してください。\n"
-  + "形式：" + el("mode").value
-  + "\n問題：" + getQuestion().text
-  + "\n解答：" + el("answer").value
-  + "\n語数：" + countWords(el("answer").value)
-  + "\n語数だけでは減点しないこと。"
-  + "\n推定得点、訂正理由、修正版、弱点タグを示してください。";
- try {
+function submitAnswer(){
+ if(finished||!activeQuestion)return;
+
+ const answer=el("answer").value;
+ const words=countWords(answer);
+ if(!words)return;
+
+ const seconds=startTime===null?null:
+ Math.max(0,(performance.now()-startTime)/1000);
+
+ const cpm=seconds!==null&&seconds>=1?
+ Math.round(Array.from(answer).length*60/seconds):null;
+
+ const q=getQuestion();
+ const record={
+  key:Date.now()+"-"+Math.random().toString(36).slice(2),
+  id:q.id,type:q.type,title:q.title,
+  date:new Date().toISOString(),
+  answer:answer,words:words,
+  seconds:seconds,cpm:cpm,
+  score:null,tags:[],memo:""
+ };
+
+ history.push(record);
+ lastRecord=record;
+ const saved=saveHistory();
+ finished=true;
+
+ el("answer").disabled=true;
+ el("result").hidden=false;
+ el("result").textContent=
+ "解答完了！\n"+
+ "語数："+words+"語\n"+
+ "経過時間："+(seconds===null?"未計測":
+ Math.round(seconds)+"秒")+"\n"+
+ "平均入力速度："+(cpm===null?"未計測":
+ cpm+"文字/分")+"\n"+
+ "語数だけでは減点しません。\n"+
+ (saved?"学習履歴に保存しました。":
+ "現在の答案は一時的な履歴に追加しました。");
+
+ ["modelbutton","aibutton","editbutton"].forEach(id=>{
+  el(id).hidden=false;
+ });
+
+ el("attemptLabel").textContent=
+ q.id+"・"+attemptCount(q.id)+"回目";
+
+ updateStats();
+ renderQuestionOptions(q.id);
+ updateCount();
+}
+
+function showModel(){
+ if(!finished)return;
+ el("model").hidden=!el("model").hidden;
+ el("modelbutton").textContent=el("model").hidden?
+ "模範解答を見る":"模範解答を隠す";
+
+ el("model").textContent=
+ "MODEL ANSWER\n\n"+getQuestion().model+
+ "\n\n"+countWords(getQuestion().model)+" words";
+}
+
+/* ===== AI添削用コピー ===== */
+
+async function copyText(text,status){
+ try{
   await navigator.clipboard.writeText(text);
-  alert("コピーしました。必要に応じてChatGPTに貼り付けてください。");
- } catch {
-  alert("コピーできませんでした。答案を手動でコピーしてください。");
+  status.textContent="コピーしました。";
+ }catch(error){
+  status.textContent="自動コピーできませんでした。";
+  window.prompt("以下の文章をコピーしてください。",text);
  }
 }
 
-function showPage(page) {
- el("practice").hidden = page !== "practice";
- el("history").hidden = page !== "history";
- if (page === "history") renderHistory();
+async function copyFeedback(){
+ if(!lastRecord)return;
+ const q=getQuestion();
+
+ const prompt=[
+ "英検3級の"+(q.type==="email"?"Eメール":"英作文")+
+ "として添削してください。",
+ "問題ID："+q.id,
+ "問題："+[q.intro,...q.questions].filter(Boolean).join(" "),
+ "解答："+lastRecord.answer,
+ "プログラムによる語数："+lastRecord.words+"語",
+ "語数は目安であり、超過・不足のみでは減点しないこと。",
+ q.type==="email"?
+ "家庭学習用の採点目安：内容・語彙・文法を各0〜3点、合計9点。":
+ "家庭学習用の採点目安：内容・構成・語彙・文法を各0〜4点、合計16点。",
+ "採点観点別の推定得点、良かった点、訂正箇所と理由、",
+ "本人の表現を生かした修正版と語数、弱点タグを示してください。",
+ "明確な誤りと任意の表現改善を区別してください。",
+ "ピリオド後のスペース不足も確認してください。",
+ "弱点タグは可能なら次から選んでください。",
+ TAGS.join("・"),
+ "最後に合計得点と弱点タグをまとめてください。"
+ ].join("\n");
+
+ await copyText(prompt,el("copyStatus"));
 }
 
-function renderHistory() {
- const container = el("records");
- container.replaceChildren();
- if (!history.length) {
-  container.textContent = "まだ学習履歴はありません。";
+/* ===== 学習履歴・採点結果 ===== */
+
+function showPage(page){
+ currentPage=page;
+ el("practice").hidden=page!=="practice";
+ el("historyPage").hidden=page!=="history";
+ el("analysisPage").hidden=page!=="analysis";
+
+ el("navPractice").classList.toggle("active",page==="practice");
+ el("navHistory").classList.toggle("active",page==="history");
+ el("navAnalysis").classList.toggle("active",page==="analysis");
+
+ if(page==="history")renderHistory();
+ if(page==="analysis")renderAnalysis();
+}
+
+function renderHistory(){
+ const box=el("records");
+ box.replaceChildren();
+
+ const filter=el("historyFilter").value;
+ const records=history.filter(r=>
+ filter==="all"||
+ (filter==="ungraded"&&r.score===null)||
+ filter===r.type
+ ).slice().reverse();
+
+ if(!records.length){
+  box.textContent="該当する学習履歴はありません。";
   return;
  }
- [...history].reverse().forEach(record => {
-  const div = document.createElement("div");
-  div.className = "record";
-  div.textContent =
-   new Date(record.date).toLocaleString("ja-JP")
-   + "\n" + record.title
-   + "｜" + record.words + "語\n"
-   + record.answer
-   + "\n平均入力速度：" +
-     (record.cpm === null ? "未計測" : record.cpm + "文字/分");
-  container.appendChild(div);
+
+ records.forEach(r=>{
+  const detail=node("details",undefined,"record");
+
+  const attempt=history
+   .filter(x=>x.id===r.id)
+   .findIndex(x=>x.key===r.key)+1;
+
+  const summary=node("summary",
+   r.title+"｜"+attempt+"回目｜"+
+   r.words+"語｜"+
+   (r.score===null?"未採点":
+    r.score+"/"+scoreMax(r.type)+"点"));
+
+  detail.appendChild(summary);
+
+  detail.appendChild(node("p",
+   new Date(r.date).toLocaleString("ja-JP")+
+   "｜"+r.id,"muted"));
+
+  detail.appendChild(node("p",r.answer,"answer-text"));
+
+  detail.appendChild(node("p",
+   "経過時間："+(Number.isFinite(r.seconds)?
+   Math.round(r.seconds)+"秒":"未計測")+
+   "｜平均入力速度："+(Number.isFinite(r.cpm)?
+   r.cpm+"文字/分":"未計測"),"muted"));
+
+  detail.appendChild(node("h3","添削結果の記録"));
+
+  const label=node("label","推定得点：");
+  const select=node("select");
+  select.setAttribute("aria-label","推定得点");
+
+  const empty=node("option","未採点");
+  empty.value="";
+  select.appendChild(empty);
+
+  for(let i=0;i<=scoreMax(r.type);i++){
+   const opt=node("option",
+    i+" / "+scoreMax(r.type)+"点");
+   opt.value=String(i);
+   select.appendChild(opt);
+  }
+
+  select.value=r.score===null?"":String(r.score);
+  label.appendChild(select);
+  detail.appendChild(label);
+
+  const tags=node("div",undefined,"tags");
+  const controls=[];
+
+  TAGS.forEach(t=>{
+   const lab=node("label");
+   const check=node("input");
+   check.type="checkbox";
+   check.checked=r.tags.includes(t);
+   controls.push({tag:t,check:check});
+   lab.appendChild(check);
+   lab.appendChild(document.createTextNode(" "+t));
+   tags.appendChild(lab);
+  });
+
+  detail.appendChild(tags);
+
+  const memo=node("textarea");
+  memo.setAttribute("aria-label","添削メモ");
+  memo.placeholder="添削メモ（任意）";
+  memo.style.minHeight="75px";
+  memo.value=r.memo||"";
+  detail.appendChild(memo);
+
+  const save=node("button","採点結果を保存","primary");
+  const status=node("p","","muted");
+
+  save.onclick=()=>{
+   r.score=select.value===""?null:Number(select.value);
+   r.tags=controls.filter(c=>c.check.checked)
+   .map(c=>c.tag);
+   r.memo=memo.value;
+   const ok=saveHistory();
+   status.textContent=ok?"保存しました。":
+   "一時的な記録に追加しました。";
+   summary.textContent=
+   r.title+"｜"+attempt+"回目｜"+r.words+"語｜"+
+   (r.score===null?"未採点":
+   r.score+"/"+scoreMax(r.type)+"点");
+  };
+
+  detail.appendChild(save);
+  detail.appendChild(status);
+
+  const again=node("button","この問題に再挑戦");
+  again.disabled=!bank.some(q=>q.id===r.id);
+
+  again.onclick=()=>{
+   if(!discardOK())return;
+   el("mode").value=r.type;
+   el("range").value="all";
+   updateQuestionList(true);
+   el("questionSelect").value=r.id;
+   loadQuestion(true);
+   showPage("practice");
+  };
+
+  detail.appendChild(again);
+  box.appendChild(detail);
  });
 }
 
-function clearHistory() {
- if (!confirm("このブラウザの学習履歴をすべて消去しますか？")) return;
- history = [];
- saveHistory();
- renderHistory();
+async function copyBackup(){
+ await copyText(
+ JSON.stringify({
+  version:"0.5",records:history
+ },null,2),
+ el("backupStatus"));
+}
+
+function clearHistory(){
+ if(!confirm(
+ "このブラウザの学習履歴と採点結果をすべて消去しますか？"+
+ "\n元に戻すことはできません。"
+ ))return;
+
+ try{
+  localStorage.removeItem(KEY);
+  history=[];
+  storageBlocked=false;
+  storageOK=true;
+  retry(false);
+  updateStats();
+  renderQuestionOptions(activeQuestion.id);
+  updateStorageStatus();
+  renderHistory();
+ }catch(error){
+  alert("履歴を消去できませんでした。");
+ }
+}
+
+/* ===== 弱点分析 ===== */
+
+function renderAnalysis(){
+ const box=el("analysisContent");
+ box.replaceChildren();
+
+ const graded=history.filter(r=>
+ Number.isInteger(r.score));
+
+ if(!graded.length){
+  box.appendChild(node("p",
+   "採点記録はまだありません。"));
+  box.appendChild(node("p",
+   "AI添削後、学習履歴から得点と弱点タグを登録すると、"+
+   "ここに集計されます。","muted"));
+  return;
+ }
+
+ box.appendChild(node("p",
+ "採点記録："+graded.length+"件"));
+
+ ["email","essay"].forEach(type=>{
+  const subset=graded.filter(r=>r.type===type);
+  if(!subset.length)return;
+
+  const average=subset.reduce((s,r)=>s+r.score,0)
+   /subset.length;
+
+  box.appendChild(node("p",
+   (type==="email"?"Eメール":"英作文")+
+   " 平均得点："+average.toFixed(1)+
+   "/"+scoreMax(type)+"点（"+subset.length+"件）"));
+ });
+
+ box.appendChild(node("h3","指摘された項目"));
+
+ const counts=TAGS.map(t=>({
+  tag:t,
+  count:graded.filter(r=>r.tags.includes(t)).length
+ })).sort((a,b)=>b.count-a.count);
+
+ counts.forEach(t=>{
+  const row=node("div",undefined,"row");
+  const name=node("small",t.tag);
+  name.style.width="115px";
+  row.appendChild(name);
+  const bar=node("div",undefined,"bar");
+  const fill=node("span");
+  fill.style.width=(t.count/graded.length*100)+"%";
+  bar.appendChild(fill);
+  row.appendChild(bar);
+  row.appendChild(node("small",t.count+"件"));
+  box.appendChild(row);
+ });
+
+ box.appendChild(node("p",
+ "指摘回数を集計しています。"+
+ "少数の答案から苦手分野を断定するものではありません。",
+ "muted"));
+
+ box.appendChild(node("h3","最近の得点"));
+ graded.slice(-10).reverse().forEach(r=>{
+  box.appendChild(node("p",
+  r.title+"："+r.score+"/"+scoreMax(r.type)+"点"));
+ });
+}
+
+/* ===== 起動時のデータ検査 ===== */
+
+function selfTest(){
+ const errors=[];
+
+ if(bank.length!==60)errors.push("問題数");
+ if(new Set(bank.map(q=>q.id)).size!==60)
+  errors.push("問題IDの重複");
+
+ ["email","essay"].forEach(type=>{
+  const qs=bank.filter(q=>q.type===type);
+  if(qs.length!==30)errors.push(type+"の問題数");
+  if(qs.filter(q=>q.rank<=10).length!==10)
+   errors.push(type+"の必須問題数");
+  if(qs.filter(q=>q.rank>10&&q.rank<=15).length!==5)
+   errors.push(type+"の補強問題数");
+  if(qs.filter(q=>q.rank>15).length!==15)
+   errors.push(type+"の追加問題数");
+  if(new Set(qs.map(q=>q.rank)).size!==30)
+   errors.push(type+"の優先順位");
+ });
+
+ const cases=[
+  ["My bike is red.It is so cool!",8],
+  ["That's right! It's so cool.",5],
+  ["My brother's bike is blue.",5],
+  ["Do you like it?Yes, I do.",7],
+  ["I  like\nplaying soccer.",4],
+  ["... ! ?",0],
+  ["My bike is red.It is so cool! My brother get bike too.His bike is blue.\nI ride this in the park with my brother.",26]
+ ];
+
+ cases.forEach(([text,n])=>{
+  if(countWords(text)!==n)
+   errors.push("語数テスト："+text);
+ });
+
+ bank.forEach(q=>{
+  if(!q.title||!q.model||!q.questions.length)
+   errors.push("問題データ不足："+q.id);
+  if(q.type==="email"&&q.questions.length!==2)
+   errors.push("質問数："+q.id);
+
+  const n=countWords(q.model);
+  if(n<q.min||n>q.max)
+   errors.push("模範解答の語数："+q.id);
+ });
+
+ return errors;
+}
+
+const errors=selfTest();
+
+if(errors.length){
+ console.warn("EIKEN STUDY self-test:",errors);
 }
 
 readHistory();
 updateStorageStatus();
-loadQuestion();
+updateStats();
+updateQuestionList(true);
 </script>
 </body>
 </html>
